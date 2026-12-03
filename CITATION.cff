@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+message: "If you use this research archive, please cite the accompanying manuscript."
+title: "Path-Dependent Neural Volatility for Chinese ETF Options: Pricing and Smile Reproduction"
+type: article
+authors:
+  - family-names: Guo
+    given-names: Xuanchong
+    affiliation: "College of Finance and Statistics, Hunan University"
+    email: "2760636509@qq.com"
+  - family-names: Fan
+    given-names: Ziyue
+    affiliation: "Department of Mathematics, University of Leeds"
+year: 2026
+abstract: "A path-dependent neural volatility model is evaluated for pricing and smile reproduction on five Chinese ETF option panels using common-path Monte Carlo pricing, walk-forward comparisons, and distinct price and smile diagnostics."
