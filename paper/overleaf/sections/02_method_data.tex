@@ -1,0 +1,107 @@
+\section{Estimation and five-panel research design}\label{sec:method}
+\subsection{Neural specification and numerical pricing}
+The baseline neural input is a window of $L=63$ trading-day log returns together with the simulation clock $\tau$. The path-state variants add the coordinates in \eqref{eq:states}. At pricing date $t$, $m_t=0$ and $dd_t$ is initialized from the observed trailing window; both states then update along each simulated path. Neither strike nor contract maturity is an input. The positive volatility output is
+\begin{equation}
+\sigma_\theta(\cdot)=\operatorname{softplus}\!\left[\mathrm{NN}_\theta(w_t,\tau,m_t,dd_t)\right]+10^{-4},
+\qquad \operatorname{softplus}(x)=\log(1+e^x).
+\label{eq:softplus}
+\end{equation}
+NN-FC uses returns and the clock; NN-FC-m adds $m$; NN-FC-dd adds $dd$; and NN-FC-mdd adds both. A fifth variant, NN-FC-mdd@v, changes only the training weights and is relegated to the loss diagnostic in Appendix~\ref{app:vega}. The fully connected architecture contains 4,225 parameters in NN-FC and 4,289 in NN-FC-mdd.
+
+The historical pilot provides two focused design checks: more complex CNN, LSTM, and Transformer encoders did not improve its out-of-sample accuracy, and inserting strike and maturity into the volatility coefficient destroyed the common-underlying construction. I therefore use a compact fully connected network and keep $K$ and $T$ only in the payoff. Appendix~\ref{app:pilot} reports the unchanged pilot separately; none of its numbers enters the five-panel results.
+
+Log prices evolve by Euler--Maruyama discretization,
+\begin{equation}
+\log \widehat S_{k+1}=\log \widehat S_k+
+\left(r-q-\tfrac12\widehat\sigma_k^2\right)\Delta t_k
++\widehat\sigma_k\sqrt{\Delta t_k}\,Z_k,
+\qquad Z_k\stackrel{\mathrm{iid}}{\sim}\mathcal N(0,1).
+\label{eq:em}
+\end{equation}
+The grid has 21 daily steps in the first month and weekly steps thereafter, with 43 steps at the maximum half-year maturity. Training uses 4,096 paths per contract and evaluation uses 16,384, with antithetic variates. Calls and puts at a fixed maturity use common simulated terminal prices and their respective payoffs. These choices implement the structure in Section~\ref{sec:theory}; they do not eliminate discretization, simulation, or grid-reconstruction error.
+
+The rolling states have a specific update rule when the step size changes. At the pricing date, the return window contains the latest 63 observed daily log returns, multiplied by $\sqrt{252}$; the log-price window contains the latest 63 observed log closes. After every simulated step of length $\Delta t_k$, including daily, weekly, and a shorter terminal step, the oldest return and log-price entries are discarded. The new return entry is $\Delta\log\widehat S_k/\sqrt{\Delta t_k}$, and the new log-price entry is the updated simulated log price. The state $m$ remains anchored to log spot at the pricing date, whereas $dd$ uses the maximum of the current 63-entry log-price window and the current simulated log price. Thus the simulated window always has 63 entries, but after weekly steps it is no longer a literal 63-trading-day lookback. No state is held fixed merely because the simulation clock changes from daily to weekly.
+
+Within each fold, all training dates and contracts share one parameter vector:
+\begin{equation}
+\theta^*=\arg\min_\theta \frac1{|\mathcal T|}
+\sum_{t\in\mathcal T}\frac1{|\mathcal C_t|}
+\sum_{i\in\mathcal C_t}\left[\widehat P(t,K_i,T_i;\theta)-P^{\mathrm{mkt}}_{t,i}\right]^2 .
+\label{eq:loss}
+\end{equation}
+Optimization uses AdamW with weight decay $10^{-4}$, gradient-norm clipping at 5, and at most 800 epochs. The final 15\% of training dates form a chronological validation set. Validation occurs every 25 epochs, early stopping has patience six, and the best validation parameters are restored. All splits preserve time order.
+
+\subsection{Benchmarks, information sets, and updating}
+Table~\ref{tab:infosets} distinguishes what is estimated, which data are used, and whether the state updates within a fold. BS-RV inserts trailing 21-day realized volatility into Black--Scholes. BS-Cal fits one constant volatility to training option prices. GJR--GARCH(1,1) is estimated from underlying returns and risk-neutralized using the local risk-neutral valuation relation \citep{duan1995}. Heston is calibrated to training option prices; all five parameters, including $v_0$, remain fixed within a fold. Its prices use Gauss--Laguerre integration with 512 nodes over $u\in[0,400]$. The neural models are trained on historical option prices but receive no current option cross-section when generating a test-date surface. These are different information and updating regimes, not a controlled ranking of a single information set.
+
+\begin{table}[htbp]
+\centering
+\caption{Estimation objects, information sets, and within-fold updating. ``Options (train)'' means option quotes before the fold test period; no test-date option cross-section is supplied as a neural prediction input.}
+\label{tab:infosets}
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.1cm}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{2.8cm}>{\raggedright\arraybackslash}p{3.7cm}>{\raggedright\arraybackslash}p{2.4cm}@{}}
+\toprule
+Model & Fitted object & Fitting information & Test-period updating & Pricing numerical method \\
+\midrule
+BS-RV & None & Trailing underlying returns & Daily realized-volatility window & Closed form \\
+BS-Cal & Scalar volatility & Options (train) & None & Closed form \\
+GJR--GARCH & Four filter parameters & Underlying returns (train) & Daily filtered variance & Daily Monte Carlo \\
+Heston & Five structural parameters & Options (train) & None; calibrated state frozen & Characteristic function, GL-512 \\
+NN variants & Network weights & Options (train) and underlying path & Daily observed window; states roll along simulated paths & Euler--Maruyama Monte Carlo \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Data, sample construction, and five-underlying design}
+The contract-level panels contain daily option closing prices, trading volumes, call/put indicators, strikes, expiry dates, spot prices, and maturities for five exchange-listed Chinese ETF options. The archived underlying-price and cash-dividend series are from Sina; the risk-free rate is the contemporaneous ten-year Chinese government-bond yield in the project data archive. The supplied option panels are restricted to liquid listed contracts, and no outcome-based test-set selection is applied. The option panels' upstream vendor is not identified in the supplied data documentation; the replication guide therefore records the exact input fields rather than assigning an unverified source.
+
+Pricing dates are approximately biweekly, formed by taking every tenth date in each panel. Closing quote records are used for the price comparison. For parity, carry, and smile construction, nonpositive closes are excluded, at least four clean call--put pairs are required, and parity outliers beyond 0.15\% of the median forward are removed. Duplicate contract generations at the same date, maturity, call/put, and strike are resolved by the largest-volume rule in those constructions. Carry curves use maturities of at least 20 trading days. These filtering and duplicate rules are applied identically across models when constructing evaluation coordinates; descriptor-specific availability is reported rather than silently imputed.
+
+The five panels provide a deliberate natural contrast. The 510050 SSE 50 panel is the low-volatility, weak-shape environment. The 510300 CSI 300 panel provides a second broad large-cap market with weak negative asymmetry. The 510500 CSI 500 panel has higher volatility and a clearer negative skew, so it tests whether a fixed negative-asymmetry prior helps when its sign matches the market. The 588000 STAR 50 ETF panel is high-volatility and positively skewed, providing the reverse sign case. The 588080 STAR Market 50 ETF panel is a same-product-category replication, not an independent new economic market. Together, the panels make both favorable and unfavorable neural results visible.
+
+\begin{table}[htbp]
+\centering
+\caption{Walk-forward test design and carry extrapolation. Quote counts are evaluated records on the common benchmark grid before seed expansion. Extrapolation is the share of panel-date--maturity carry entries beyond the reliable previous-date maturity range. Fold 2 is reported separately because its STAR-panel test samples are very short.}
+\label{tab:sample}
+\small
+\begin{tabular}{lrrrllrr}
+\toprule
+Panel & Folds & Days & Quotes & First test date & Last test date & Carry extrap. & Fold-2 days \\
+\midrule
+510050 & 5 & 116 & 12,130 & 2021-12-08 & 2026-09-04 & 60.27\% & 24 \\
+510300 & 5 & 115 & 10,856 & 2021-12-29 & 2026-09-11 & 59.00\% & 24 \\
+510500 & 3 & 72 & 6,272 & 2023-09-27 & 2026-09-04 & 61.47\% & 24 \\
+588000 & 3 & 55 & 4,237 & 2024-06-18 & 2026-09-04 & 57.95\% & 7 \\
+588080 & 3 & 55 & 4,149 & 2024-06-18 & 2026-09-04 & 62.50\% & 7 \\
+\midrule
+Total & 19 & 413 & 37,644 & --- & --- & --- & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+All folds train or calibrate on expanding histories and test on the subsequent period. The main-board panels use five, five, and three folds, respectively. The STAR panels have shorter available histories, use one minimum training year and three folds, and have only seven pricing dates in their final folds. Table~\ref{tab:sample} gives the exact test dates and sample sizes.
+
+\subsection{Carry, error measures, and seed protocol}
+For every panel date and maturity, the carry input $q_{prev}(t,T)$ is inferred from the \emph{previous available panel date's} put--call-parity curve and interpolated in maturity; the nearest reliable maturity is used outside the observed range. Thus $F_{prev}=S_t e^{(r_t-q_{prev})T}$ uses no same-day option parity information. The substantial extrapolation shares in Table~\ref{tab:sample} are a protocol limitation. The market forward $F_{mkt}$ is used only to define a common evaluation coordinate, never as a model input.
+
+For pricing date $d$ with $n_d$ quote records, the reported price error is
+\begin{equation}
+\mathrm{RMSE}=\frac1D\sum_{d=1}^{D}
+\sqrt{\frac1{n_d}\sum_{i=1}^{n_d}
+\left(\widehat P_{d,i}-P^{\mathrm{mkt}}_{d,i}\right)^2}.
+\label{eq:rmse}
+\end{equation}
+Errors are pooled within a date before equal-weight averaging across dates; the 37,644 records are not treated as independent observations in model comparisons. Maturity buckets rank distinct maturities within each date as near, next, and far (third and later). Moneyness buckets use $|k_{prev}|\leq0.05$, $0.05<|k_{prev}|\leq0.12$, and $|k_{prev}|>0.12$ for ATM, mid, and wing, where $k_{prev}=\log(K/F_{prev})$.
+
+Neural weight seeds are 42, 202, and 777; Monte Carlo seeds are 12345, 23456, and 34567. Tables~\ref{tab:rmse} and \ref{tab:paired} use one common aggregation: within each model and date, quote errors are first pooled across all available seeds, the daily RMSE is computed, and dates are then averaged with equal weight. The paired tests compare these same model--date values on identical dates and quotes. The archive's A3a file instead computes daily RMSE separately for each of the nine weight-seed$\times$Monte-Carlo-seed combinations before averaging the nine date-averaged values. Because the square root and averaging operations do not commute, its levels need not equal the seed-marginalized levels used here; A3a is retained as a per-combination diagnostic, not mixed into the two main tables. Table~\ref{tab:paired} reports two-sided paired $t$ tests and Benjamini--Hochberg false-discovery-rate adjustment across all 50 comparisons in the comparison family \citep{bh1995}. A nonsignificant result is not interpreted as equivalence.
+
+\subsection{Smile descriptors and raw-price numerical checks}
+For the shape evaluation, all models and the market are passed through the same verified-grid, inversion, and descriptor code. The coordinate is $k=\log(K/F_{mkt})$, with a common market-parity grid. ATM is interpolated implied volatility at $k=0$. With $\sigma_{25C}$ and $\sigma_{25P}$ denoting the 25-delta call and put wing volatilities,
+\begin{equation}
+\mathrm{RR}=\sigma_{25C}-\sigma_{25P},\qquad
+\mathrm{BF}=\tfrac12(\sigma_{25C}+\sigma_{25P})-\mathrm{ATM}.
+\label{eq:rrbf}
+\end{equation}
+SLOPE is the OLS slope of IV on $k$ over $|k|\leq0.12$ and is auxiliary because of its lower split-half reliability. $\skex$ is the standardized Breeden--Litzenberger third-moment diagnostic after subtracting a flat-smile construction at the same ATM level, grid, and maturity. For each descriptor I distinguish level error, bias, daily correlation, sign agreement, and amplitude ratio. Sign agreement is reported beside $\mathrm{sign\_hit}_{base}$, the majority-sign benchmark. Neural descriptor summaries first average Monte Carlo prices within each weight seed and then summarize across weight seeds; pooled descriptor rows are not counted as independent dates.
+
+The numerical audit uses raw model prices before implied-volatility inversion or interpolation. Butterfly checks concern same-maturity call convexity after averaging Monte Carlo seed prices within each weight seed, with a slope tolerance of $10^{-6}$. Intrinsic-value checks compare raw prices with the discounted-forward lower bound. These are implementation checks, not executable-profit measures or a composite model ranking.

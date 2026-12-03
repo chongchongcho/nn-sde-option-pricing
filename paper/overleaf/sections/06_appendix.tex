@@ -1,0 +1,250 @@
+\section{Complete third-moment derivation}\label{app:proof}
+This appendix proves Lemma~\ref{lem:thirdmoment}. Let $M_t=\int_0^t\sigma_s\,\dd W_s$. In addition to the Itô decomposition for $\sigma$, assume that $\int M_t^2\sigma_t\,\dd W_t$, $\int\sigma_t^3\,\dd W_t$, and $\int M_t\sigma_t\nu_{\sigma,t}\,\dd W_t$ are true martingales, that all products below are integrable, and that the deterministic and stochastic Fubini conditions hold. These are substantive regularity requirements, not implications of network adaptability alone.
+
+\paragraph{Step 1: Itô expansion of $M^3$.}
+Since $\dd M_t=\sigma_t\,\dd W_t$ and $\dd\langle M\rangle_t=\sigma_t^2\,\dd t$,
+\begin{align}
+\dd(M_t^3)
+&=3M_t^2\,\dd M_t+3M_t\,\dd\langle M\rangle_t \nonumber\\
+&=3M_t^2\sigma_t\,\dd W_t+3M_t\sigma_t^2\,\dd t .
+\label{eq:app_itom3}
+\end{align}
+Integration and taking expectations give
+\begin{equation}
+\E[M_T^3]=3\E\!\left[\int_0^TM_t\sigma_t^2\,\dd t\right].
+\label{eq:app_firstmoment}
+\end{equation}
+
+\paragraph{Step 2: product rule for $M_t\sigma_t^2$.}
+Itô's formula applied to $\sigma_t^2$ gives
+\begin{equation}
+\dd(\sigma_t^2)
+=(2\sigma_t\mu_{\sigma,t}+\nu_{\sigma,t}^2)\,\dd t
++2\sigma_t\nu_{\sigma,t}\,\dd W_t .
+\label{eq:app_sigmasq}
+\end{equation}
+Consequently,
+\begin{equation}
+\dd\langle M,\sigma^2\rangle_t
+=2\sigma_t^2\nu_{\sigma,t}\,\dd t .
+\label{eq:app_covariation}
+\end{equation}
+The product rule therefore yields
+\begin{align}
+\dd(M_t\sigma_t^2)
+={}&\sigma_t^3\,\dd W_t
++2M_t\sigma_t\nu_{\sigma,t}\,\dd W_t \nonumber\\
+&+M_t(2\sigma_t\mu_{\sigma,t}+\nu_{\sigma,t}^2)\,\dd t
++2\sigma_t^2\nu_{\sigma,t}\,\dd t .
+\label{eq:app_product}
+\end{align}
+The finite-variation part of $\dd(\sigma_t^2)$ must be retained. Because $M_0=0$, the two stochastic integrals have zero expectation under the stated conditions, so
+\begin{equation}
+\E[M_t\sigma_t^2]
+=\int_0^t\E\!\left[M_s(2\sigma_s\mu_{\sigma,s}+\nu_{\sigma,s}^2)
++2\sigma_s^2\nu_{\sigma,s}\right]\dd s .
+\label{eq:app_crossmoment}
+\end{equation}
+
+\paragraph{Step 3: stochastic Fubini exchange.}
+Substituting \eqref{eq:app_crossmoment} into \eqref{eq:app_firstmoment} and using
+\[
+\int_0^T\int_0^t a_s\,\dd s\,\dd t
+=\int_0^T(T-s)a_s\,\dd s
+\]
+give
+\begin{align}
+\E[M_T^3]
+={}&3\int_0^T(T-t)
+\E\!\left[M_t(2\sigma_t\mu_{\sigma,t}+\nu_{\sigma,t}^2)\right]\dd t
+\nonumber\\
+&+6\int_0^T(T-t)\E[\sigma_t^2\nu_{\sigma,t}]\,\dd t ,
+\label{eq:app_thirdmoment}
+\end{align}
+which is \eqref{eq:thirdmoment}. The expression is exact under its assumptions. It does not assign either empirical coordinate exclusively to Term A or Term B.
+
+\section{Time-order bounds and the full-log-return identity}\label{app:orders}
+\subsection{Bounds for Terms A and B}
+Assume $|\sigma_t|\leq\bar\sigma$, $|\mu_{\sigma,t}|\leq\bar\mu$, and $|\nu_{\sigma,t}|\leq\bar\nu$ on $[0,T]$. For Term B,
+\begin{align}
+|\mathrm{Term\ B}|
+&\leq 3\int_0^T(T-t)\E|2\sigma_t^2\nu_{\sigma,t}|\,\dd t \nonumber\\
+&\leq 6\bar\sigma^2\bar\nu\int_0^T(T-t)\,\dd t
+=3\bar\sigma^2\bar\nu T^2 .
+\label{eq:app_orderB}
+\end{align}
+For Term A, the martingale isometry and Jensen's inequality imply
+\begin{equation}
+\E|M_t|\leq(\E[M_t^2])^{1/2}
+=\left(\E\int_0^t\sigma_s^2\,\dd s\right)^{1/2}
+\leq\bar\sigma\sqrt t .
+\label{eq:app_mbound}
+\end{equation}
+Hence
+\begin{align}
+|\mathrm{Term\ A}|
+&\leq3\bar\sigma(2\bar\sigma\bar\mu+\bar\nu^2)
+\int_0^T(T-t)\sqrt t\,\dd t \nonumber\\
+&=\frac45\bar\sigma(2\bar\sigma\bar\mu+\bar\nu^2)T^{5/2},
+\label{eq:app_orderA}
+\end{align}
+where
+\begin{equation}
+\int_0^T(T-t)\sqrt t\,\dd t
+=T\frac23T^{3/2}-\frac25T^{5/2}
+=\frac4{15}T^{5/2}.
+\label{eq:app_timeintegral}
+\end{equation}
+Equations~\eqref{eq:app_orderB}--\eqref{eq:app_orderA} are upper bounds. A relative $O(\sqrt T)$ statement requires a nonzero leading $T^2$ coefficient in Term B; if that coefficient is zero or cancelled, no actual Term-A/Term-B ratio follows. The bounds do not establish a nonzero leading coefficient, a monotone observed maturity profile, a finite-horizon ordering of Terms A and B, or an improvement in option pricing.
+
+\subsection{Exact expansion of the full third central moment}
+Recall $X_T=M_T+A_T$ and define $\widetilde A_T=A_T-\E A_T$. Because $\E M_T=0$,
+\begin{equation}
+\E[(X_T-\E X_T)^3]
+=\E[M_T^3]+3\E[M_T^2\widetilde A_T]
++3\E[M_T\widetilde A_T^2]+\E[\widetilde A_T^3].
+\label{eq:app_fullthird}
+\end{equation}
+This is an algebraic identity whenever the moments exist. Assigning a short-time order to the drift cross terms would require additional local semimartingale and initialization assumptions. Those assumptions are not imposed here, and no short-maturity approximation for the full log return is used in the empirical analysis.
+
+\section{Regularity of the discrete pricing engine}\label{app:discrete}
+The continuous-time assumptions can be separated from properties that hold directly for the implemented Euler--Maruyama engine. On a finite grid $\{t_k\}$, define
+\begin{equation}
+\widehat M_n=\sum_{k=0}^{n-1}\widehat\sigma_k\sqrt{\Delta t_k}\,Z_k .
+\label{eq:app_discretemart}
+\end{equation}
+For fixed finite network weights, continuous hidden activations, and softplus output, every simulated path produces a finite positive volatility. Under the usual Lipschitz-activation architecture, the network output has linear growth in the state. The log-price and finite-window-extremum states have finite polynomial moments under Gaussian Euler increments, which supplies the square-integrability needed for the discrete martingale argument. Positivity and finite pathwise output alone would not be sufficient for this moment conclusion.
+
+Conditional on information through step $k$, $\widehat\sigma_k$ is known and $\E[Z_k\mid\mathcal F_k]=0$. Thus $\E[\widehat M_{n+1}-\widehat M_n\mid\mathcal F_n]=0$, and $\widehat M_n$ is a discrete martingale with finite second moment. For any adapted discrete process $\widehat Y_k$, the exact algebraic product rule is
+\begin{equation}
+\Delta(\widehat M_k\widehat Y_k)
+=\widehat M_k\Delta\widehat Y_k
++\widehat Y_k\Delta\widehat M_k
++\Delta\widehat M_k\Delta\widehat Y_k .
+\label{eq:app_discreteproduct}
+\end{equation}
+Setting $\widehat Y=\widehat\sigma^2$ gives the discrete counterpart of the covariation calculation without invoking a continuous-time Itô decomposition for the rolling network.
+
+Similarly, common terminal paths imply the exact simulated-forward parity in Proposition~\ref{prop:parity}, while pathwise payoff dominance proves monotonicity and convexity. These discrete results do not establish the continuous-time regularity in Assumption~\ref{ass:regularity} or an exact theoretical forward. Keeping the two levels separate distinguishes directly verifiable implementation properties from continuous-time regularity.
+
+\section{Additional pricing results and protocol checks}\label{app:robustness}
+Table~\ref{tab:accuracy_slices} reports maturity and moneyness slices for GARCH, Heston, and NN-FC-mdd. The complete A3b/A3c experiment contains all nine models; the displayed subset keeps the appendix readable while showing that aggregate RMSE masks different error locations. These slices use the same daily-first RMSE protocol as the main table and the corrected distinct-maturity bucket construction.
+
+\input{sections/06b_accuracy}
+
+The archived A3a/A3f files provide per-combination and weight-seed diagnostics. Their aggregation order differs from the seed-marginalized daily values in Tables~\ref{tab:rmse} and \ref{tab:paired}; they are used only to display initialization sensitivity in Figure~\ref{fig:seedaccuracy}, not as independent replications. The descriptor counterpart, V5b, computes statistics within each weight seed before averaging and reporting cross-seed dispersion. This is the basis for the NN-FC-mdd values in Figures~\ref{fig:smilesign} and \ref{fig:pathstates}.
+
+Table~\ref{tab:desc_reliability} summarizes split-half reliability and reconstruction sensitivity. ATM and RR are highly reliable in the available cells, whereas SLOPE has the lowest median reliability and the weakest minimum cell. This supports its auxiliary role. The forward-shock and truncation summaries are descriptive checks of descriptor construction, not new economic experiments. In particular, a nonzero response to a forward shock is not evidence of a predictable risk premium.
+
+\input{sections/06c_descriptors}
+
+The verification report contains 18 passed checks and three protocol-defined skips, with no failed check. The checks cover Black--Scholes cross-implementation agreement, put--call parity, implied-volatility round trips, corporate-action consistency, carry-source ordering, and final reproducibility conditions. A skipped check denotes a declared scope decision, not a successful statistical test. These numerical checks support implementation consistency; they do not replace the economic limitations discussed in the main text.
+
+\section{Raw-price numerical audit}\label{app:arbitrage}
+Table~\ref{tab:f2_selected} reports only NN-FC-mdd's raw-price checks, pooled across its three weight seeds. Butterfly counts are same-maturity call-slope threshold exceedances before implied-volatility inversion or interpolation. Intrinsic counts compare raw prices with the discounted-forward lower bound. The two categories have different denominators and are not combined into a score.
+
+\input{sections/06d_arbitrage}
+
+The code audit establishes that butterfly counts originate in the raw Monte Carlo price array, not in smile post-processing. Since each fixed-maturity price vector is an average of convex payoffs on common paths, nonzero counts at the $10^{-6}$ slope tolerance are finite-precision evaluation artifacts. Intrinsic-value counts remain possible because no exact forward or martingale correction is imposed. Neither category identifies an executable strategy or supports a model cleanliness ranking.
+
+\section{Restricted transfer analysis and calibrated parameters}\label{app:transfer}
+The transfer analysis is deliberately secondary. It uses only NN-FC-mdd among neural variants, only each target's final fold, three weight seeds, and one Monte Carlo seed. Source models follow an as-of rule, target histories and target $q_{prev}$ are used, and native diagonal entries are restricted to the same dates as the transfer cells. Table~\ref{tab:transfer} therefore cannot be compared directly with the full seed-marginalized daily-RMSE table or used to claim a general cross-market transfer frontier. Its role is to document the restricted experiment transparently.
+
+\input{sections/06e_transfer_params}
+
+Table~\ref{tab:heston_params} lists every fold's recalibrated Heston parameters. Reporting the parameters makes clear that the new benchmark is the 19-fold GL-512 implementation throughout. Boundary-active parameters, where present, are calibration outcomes rather than independent evidence of economic regimes.
+
+\section{Vega-weighted loss: purpose and diagnostic outcome}\label{app:vega}
+Vega weighting is intended to counter the tendency of price MSE to emphasize high-priced contracts and give low-priced wing options little influence. The implemented specification is
+\begin{equation}
+L_v=\frac{\sum_i w_i(\widehat P_i-P_i^{\mathrm{mkt}})^2}{\sum_i w_i},
+\qquad
+w_i=\min\!\left[\left(\frac{\vega_{\mathrm{ATM}}}{\vega_i}\right)^2,25\right],
+\label{eq:app_vega}
+\end{equation}
+with weights normalized by pricing date. From $\Delta IV_i\approx\Delta P_i/\vega_i$, uncapped weights give
+$w_i(\Delta P_i)^2\approx\vega_{\mathrm{ATM}}^2(\Delta IV_i)^2$, a first-order approximation to equally weighted IV-MSE. This motivation concerns pointwise error allocation, however, not direct optimization of a cross-strike smile descriptor. Deep-wing inversion is ill-conditioned, and the cap of 25 breaks the exact first-order interpretation.
+
+Table~\ref{tab:vega} shows why this variant is removed from the main narrative. It leaves 510050 unchanged and reduces 510300 RMSE by 1.44\%, but increases RMSE by 23.92\%, 23.59\%, and 22.12\% on 510500, 588000, and 588080. The evidence rejects this particular capped inverse-vega-squared implementation as a general improvement; it does not reject every possible vega-weighted or shape-aware objective.
+
+\begin{table}[htbp]
+\centering
+\caption{Vega-weighting diagnostic under A3a. Positive change denotes higher RMSE for NN-FC-mdd@v than for NN-FC-mdd.}
+\label{tab:vega}
+\small
+\begin{tabular}{lrrr}
+\toprule
+Panel & NN-FC-mdd & NN-FC-mdd@v & Change (\%) \\
+\midrule
+510050 & 0.01538 & 0.01538 & $0.00$ \\
+510300 & 0.02500 & 0.02464 & $-1.44$ \\
+510500 & 0.04382 & 0.05430 & $+23.92$ \\
+588000 & 0.01348 & 0.01666 & $+23.59$ \\
+588080 & 0.01347 & 0.01645 & $+22.12$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Historical architecture and common-measure pilot}\label{app:pilot}
+\subsection{Scope and separation from the five-panel experiment}
+The pilot is retained unchanged as a historical design record. It uses only 510300, 37 pricing dates from January 2025 to June 2026, an early data and carry protocol, and the earlier Heston implementation. Its sample period overlaps part of the five-panel sample, but its data, protocol, and numerical benchmarks are not identical to the five-panel experiment. It is therefore neither an untouched model-selection sample nor an independent validation sample, and none of its numerical results enters a five-panel table. Its two roles are narrower and substantive: to test whether more complex sequence encoders improve the historical-state model, and to test what happens when contract-specific strike information is inserted into the volatility coefficient itself.
+
+\subsection{Design question 1: does a more complex sequence encoder help?}
+The first comparison holds the historical input window and training design fixed while varying the sequence encoder. It compares a fully connected network, a one-dimensional convolutional network, an LSTM, and a two-layer, four-head Transformer encoder with model dimension 32. The four historical-state architectures have test RMSEs in the narrow range 0.0409--0.0425. The fully connected network has the lowest training RMSE, 0.0172, so its larger test error is not evidence of insufficient fitting capacity. CNN, LSTM, and Transformer do not produce a corresponding out-of-sample gain despite their additional sequence structure.
+
+The computational comparison is much sharper than the accuracy comparison. Transformer training takes 1,925.1 seconds per fold, approximately 29 times the 65.7 seconds for the fully connected model, while attaining the same rounded test RMSE as LSTM. The pilot therefore supports a compact fully connected baseline for the five-panel experiment: additional sequence capacity did not buy measurable accuracy in this historical design. It does not prove that Transformers or recurrent models are generally inferior, especially because the pilot has one underlying and 37 dates. It does show that representation capacity was not the first binding constraint in the present simulation-based training problem.
+
+\begin{table}[htbp]
+\centering
+\caption{Historical pilot architecture comparison (unchanged; not part of the five-panel experiment). Arbitrage counts use the pilot's historical definition and are not comparable with F2 rates.}
+\label{tab:pilot_arch}
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lrrrrrr}
+\toprule
+Model & Parameters & Train time (s) & Train RMSE & Test RMSE & Test skew slope & Arbitrage violations \\
+\midrule
+NN-FC & 4,225 & 65.7 & 0.0172 & 0.0425 & $-0.0086$ & 10 \\
+NN-CNN & 26,149 & 379.7 & 0.0212 & 0.0412 & $-0.1122$ & 11 \\
+NN-LSTM & 5,601 & 98.0 & 0.0213 & \textbf{0.0409} & $-0.0889$ & 11 \\
+NN-TFM & 36,673 & 1,925.1 & 0.0210 & \textbf{0.0409} & $-0.1053$ & 11 \\
+BS-Cal & --- & --- & 0.0214 & 0.0406 & $-0.1096$ & 0 \\
+Heston & --- & --- & 0.0199 & 0.0406 & 0.0376 & 140 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+Three explanations are consistent with this result. The 63-day return window is already a finite-dimensional, low-frequency representation, so translation-invariant and long-range encoders have limited additional structure to exploit. Contract observations within a date are highly dependent, meaning that the effective number of independent volatility regimes is much smaller than the raw quote count. Finally, gradients pass through the simulation chain; greater architectural depth increases optimization and computational cost without necessarily improving the information available to the volatility map. These are explanations of the pilot pattern, not new independent tests.
+
+\subsection{Design question 2: what breaks when strike enters the volatility function?}
+The second comparison constructs NN-Surf by adding each contract's log-moneyness $\ell_i=\log(S_t/K_i)$ and maturity $T_i$ directly to the volatility function. Its coefficient is therefore $\sigma_t^{(i)}=\mathrm{NN}_\theta(w_t,\tau,m_t,dd_t,\ell_i,T_i)$, rather than one common $\sigma_t$ for every contract. Even if the same Brownian driver is used, the implementation effectively prices different contracts under
+\begin{equation}
+\frac{\dd S_u^{(i)}}{S_u^{(i)}}
+=(r-q)\,\dd u+\sigma_u^{(i)}\,\dd W_u ,
+\label{eq:app_surfdynamics}
+\end{equation}
+so contract $i$ has its own terminal random variable $S_T^{(i)}$ and its own conditional terminal distribution. There is no longer one underlying terminal price common to the full strike cross-section.
+
+This distinction is structural, not cosmetic. Proposition~\ref{prop:commonpath} compares $(S_T-K_1)^+$ and $(S_T-K_2)^+$ on the same terminal paths. NN-Surf instead compares payoffs evaluated at different $S_T^{(i)}$, so pathwise strike dominance and butterfly convexity can no longer be inferred. The large historical violation count is therefore consistent with a breakdown of the common-measure/common-underlying construction by design; it is not merely a symptom of a poorly tuned network.
+
+The empirical counterexample is also unfavorable on ordinary accuracy and shape metrics. NN-Surf has test RMSE 0.0712, approximately 68\% higher than NN-FC's 0.0425, a test skew slope of $-0.7184$ rather than $-0.0086$, and 249 violations under the pilot's historical definition rather than 10. The error and slope comparisons show that this particular contract-conditioned implementation also fitted poorly, while the dynamics in \eqref{eq:app_surfdynamics} explain why the common-path no-arbitrage proof is unavailable even before considering fit quality.
+
+\begin{table}[htbp]
+\centering
+\caption{Historical NN-Surf counterexample (unchanged; not part of the five-panel experiment). Its violation definition is specific to the pilot and is not numerically comparable with the five-panel F2 rates.}
+\label{tab:pilot_surf}
+\small
+\begin{tabular}{lrrr}
+\toprule
+Model & Test RMSE & Arbitrage violations & Test skew slope \\
+\midrule
+NN-FC & \textbf{0.0425} & \textbf{10} & $-0.0086$ \\
+NN-Surf & 0.0712 & 249 & $-0.7184$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+This counterexample does not indict the broader implied-surface-learning literature. Surface learners may use contemporaneous option cross-sections, explicit static-arbitrage constraints, or a pricing map that does not purport to come from one underlying SDE. The pilot tests only the insertion of contract identity into the volatility coefficient of the present path-functional framework. It supplies the reason for keeping $K$ and $T$ in the payoff while excluding them from the volatility input.
+
+Together, these comparisons fix two design choices: a compact fully connected encoder, because complex sequence models supplied no historical gain; and a common-measure path-functional volatility map, because NN-Surf lost that structure and produced more violations. They do not determine five-panel accuracy, smile reproduction, path-state effectiveness, seed stability, or numerical compliance. Those conclusions come exclusively from the five-panel 19-fold experiment; pilot sample overlap is a model-selection limitation, not independent confirmation.

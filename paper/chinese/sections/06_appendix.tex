@@ -1,0 +1,250 @@
+\section{完整三阶矩推导}\label{app:proof}
+本附录证明引理\ref{lem:thirdmoment}。令$M_t=\int_0^t\sigma_s\,\dd W_s$。除$\sigma$的Itô分解外，还假设$\int M_t^2\sigma_t\,\dd W_t$、$\int\sigma_t^3\,\dd W_t$和$\int M_t\sigma_t\nu_{\sigma,t}\,\dd W_t$均为真鞅，以下各乘积可积，并满足确定性与随机Fubini条件。这些都是实质性正则要求，并非网络适应性本身的推论。
+
+\paragraph{第一步：$M^3$的Itô展开。}
+由$\dd M_t=\sigma_t\,\dd W_t$和$\dd\langle M\rangle_t=\sigma_t^2\,\dd t$，
+\begin{align}
+\dd(M_t^3)
+&=3M_t^2\,\dd M_t+3M_t\,\dd\langle M\rangle_t \nonumber\\
+&=3M_t^2\sigma_t\,\dd W_t+3M_t\sigma_t^2\,\dd t .
+\label{eq:app_itom3}
+\end{align}
+积分并取期望得到
+\begin{equation}
+\E[M_T^3]=3\E\!\left[\int_0^TM_t\sigma_t^2\,\dd t\right].
+\label{eq:app_firstmoment}
+\end{equation}
+
+\paragraph{第二步：$M_t\sigma_t^2$的乘积法则。}
+对$\sigma_t^2$应用Itô公式：
+\begin{equation}
+\dd(\sigma_t^2)
+=(2\sigma_t\mu_{\sigma,t}+\nu_{\sigma,t}^2)\,\dd t
++2\sigma_t\nu_{\sigma,t}\,\dd W_t .
+\label{eq:app_sigmasq}
+\end{equation}
+因而
+\begin{equation}
+\dd\langle M,\sigma^2\rangle_t
+=2\sigma_t^2\nu_{\sigma,t}\,\dd t .
+\label{eq:app_covariation}
+\end{equation}
+乘积法则给出
+\begin{align}
+\dd(M_t\sigma_t^2)
+={}&\sigma_t^3\,\dd W_t
++2M_t\sigma_t\nu_{\sigma,t}\,\dd W_t \nonumber\\
+&+M_t(2\sigma_t\mu_{\sigma,t}+\nu_{\sigma,t}^2)\,\dd t
++2\sigma_t^2\nu_{\sigma,t}\,\dd t .
+\label{eq:app_product}
+\end{align}
+必须保留$\dd(\sigma_t^2)$的有限变差部分。由于$M_0=0$，在上述条件下两个随机积分的期望均为零，因此
+\begin{equation}
+\E[M_t\sigma_t^2]
+=\int_0^t\E\!\left[M_s(2\sigma_s\mu_{\sigma,s}+\nu_{\sigma,s}^2)
++2\sigma_s^2\nu_{\sigma,s}\right]\dd s .
+\label{eq:app_crossmoment}
+\end{equation}
+
+\paragraph{第三步：随机Fubini换序。}
+将\eqref{eq:app_crossmoment}代入\eqref{eq:app_firstmoment}，并利用
+\[
+\int_0^T\int_0^t a_s\,\dd s\,\dd t
+=\int_0^T(T-s)a_s\,\dd s
+\]
+得到
+\begin{align}
+\E[M_T^3]
+={}&3\int_0^T(T-t)
+\E\!\left[M_t(2\sigma_t\mu_{\sigma,t}+\nu_{\sigma,t}^2)\right]\dd t
+\nonumber\\
+&+6\int_0^T(T-t)\E[\sigma_t^2\nu_{\sigma,t}]\,\dd t ,
+\label{eq:app_thirdmoment}
+\end{align}
+即式\eqref{eq:thirdmoment}。该表达式在其假设下精确成立，并不把任一实证坐标排他分配给A项或B项。
+
+\section{时间阶数上界与完整对数收益恒等式}\label{app:orders}
+\subsection{A项和B项的上界}
+假设在$[0,T]$上$|\sigma_t|\leq\bar\sigma$、$|\mu_{\sigma,t}|\leq\bar\mu$、$|\nu_{\sigma,t}|\leq\bar\nu$。对于B项，
+\begin{align}
+|\text{B项}|
+&\leq 3\int_0^T(T-t)\E|2\sigma_t^2\nu_{\sigma,t}|\,\dd t \nonumber\\
+&\leq 6\bar\sigma^2\bar\nu\int_0^T(T-t)\,\dd t
+=3\bar\sigma^2\bar\nu T^2 .
+\label{eq:app_orderB}
+\end{align}
+对于A项，鞅等距性和Jensen不等式意味着
+\begin{equation}
+\E|M_t|\leq(\E[M_t^2])^{1/2}
+=\left(\E\int_0^t\sigma_s^2\,\dd s\right)^{1/2}
+\leq\bar\sigma\sqrt t .
+\label{eq:app_mbound}
+\end{equation}
+因此
+\begin{align}
+|\text{A项}|
+&\leq3\bar\sigma(2\bar\sigma\bar\mu+\bar\nu^2)
+\int_0^T(T-t)\sqrt t\,\dd t \nonumber\\
+&=\frac45\bar\sigma(2\bar\sigma\bar\mu+\bar\nu^2)T^{5/2},
+\label{eq:app_orderA}
+\end{align}
+其中
+\begin{equation}
+\int_0^T(T-t)\sqrt t\,\dd t
+=T\frac23T^{3/2}-\frac25T^{5/2}
+=\frac4{15}T^{5/2}.
+\label{eq:app_timeintegral}
+\end{equation}
+式\eqref{eq:app_orderB}—\eqref{eq:app_orderA}均为上界。相对$O(\sqrt T)$命题要求B项具有非零$T^2$首项；若该系数为零或被抵消，就不能推出实际的A/B比值。这些上界不证明首项系数非零、观测期限剖面单调、有限期限上的A/B排序，也不证明期权定价会改善。
+
+\subsection{完整三阶中心矩的展开}
+回顾$X_T=M_T+A_T$，并定义$\widetilde A_T=A_T-\E A_T$。由于$\E M_T=0$，
+\begin{equation}
+\E[(X_T-\E X_T)^3]
+=\E[M_T^3]+3\E[M_T^2\widetilde A_T]
++3\E[M_T\widetilde A_T^2]+\E[\widetilde A_T^3].
+\label{eq:app_fullthird}
+\end{equation}
+只要相应矩存在，这就是代数恒等式。若要为漂移交叉项赋予短端阶数，还需要额外的局部半鞅和初始化假设。本文不施加这些假设，实证分析也不使用完整对数收益的短期限近似。
+
+\section{离散定价引擎的正则性}\label{app:discrete}
+连续时间假设可以与离散Euler--Maruyama引擎直接具有的性质分开。在有限网格$\{t_k\}$上定义
+\begin{equation}
+\widehat M_n=\sum_{k=0}^{n-1}\widehat\sigma_k\sqrt{\Delta t_k}\,Z_k .
+\label{eq:app_discretemart}
+\end{equation}
+对于固定有限网络权重、连续隐层激活和softplus输出，每条模拟路径都产生有限正波动率。在通常的Lipschitz激活架构下，网络输出关于状态线性增长。对数价格与有限窗口极值状态在高斯Euler增量下具有有限多项式矩，从而提供离散鞅论证所需的平方可积性。仅有正性和逐路径有限输出并不足以得到这一矩结论。
+
+在给定截至第$k$步的信息时，$\widehat\sigma_k$已知且$\E[Z_k\mid\mathcal F_k]=0$。因此$\E[\widehat M_{n+1}-\widehat M_n\mid\mathcal F_n]=0$，$\widehat M_n$是具有有限二阶矩的离散鞅。对任意适应离散过程$\widehat Y_k$，精确代数乘积法则为
+\begin{equation}
+\Delta(\widehat M_k\widehat Y_k)
+=\widehat M_k\Delta\widehat Y_k
++\widehat Y_k\Delta\widehat M_k
++\Delta\widehat M_k\Delta\widehat Y_k .
+\label{eq:app_discreteproduct}
+\end{equation}
+令$\widehat Y=\widehat\sigma^2$，即可在不调用滚动网络连续时间Itô分解的情况下得到协变差计算的离散对应形式。
+
+同样，共同终端路径给出命题\ref{prop:parity}中的精确模拟远期平价，逐路径收益占优证明单调性和凸性。这些离散结果并不建立假设\ref{ass:regularity}中的连续时间正则性或精确理论远期。区分两个层次，可以把可直接验证的实现性质与连续时间正则性明确分开。
+
+\section{补充定价结果与协议检查}\label{app:robustness}
+表\ref{tab:accuracy_slices}报告GARCH、Heston和NN-FC-mdd的期限与价值状态分组。完整A3b/A3c包含全部九个模型；此处选取代表模型以保持附录可读，同时展示总RMSE掩盖的误差位置。各分组采用与主表相同的“先日内、后跨日”RMSE协议和修正后的去重期限分桶。
+
+\input{sections/06b_accuracy}
+
+档案中的A3a/A3f文件提供逐组合和权重种子诊断。其汇总顺序不同于表\ref{tab:rmse}和表\ref{tab:paired}中的种子边际化日度数值；它们只用于图\ref{fig:seedaccuracy}的初始化敏感性展示，不被视为独立重复。描述子对应文件V5b先在每个权重种子内计算统计量，再跨种子报告均值和离散程度。图\ref{fig:smilesign}和图\ref{fig:pathstates}中的NN-FC-mdd数值即基于此口径。
+
+表\ref{tab:desc_reliability}概括分半信度与重建敏感性。可用单元中ATM和RR信度很高，SLOPE的中位信度最低，且最弱单元最低，这支持其辅助地位。远期冲击和截断汇总是描述子构造的诊断检查，而非新的经济实验；对远期冲击存在响应也不代表可预测风险溢价。
+
+\input{sections/06c_descriptors}
+
+验证报告包含18项通过和3项按协议跳过，没有失败项。检查覆盖Black--Scholes跨实现一致性、看涨看跌平价、隐含波动率往返、公司行为一致性、carry来源时间顺序和最终复现条件。跳过表示事先声明的范围决定，而非成功的统计检验。这些数值检查支持实现一致性，但不能替代正文讨论的经济局限。
+
+\section{原始价格数值审计}\label{app:arbitrage}
+表\ref{tab:f2_selected}仅报告NN-FC-mdd的原始价格检查，并合并其三个权重种子。蝶式计数是隐含波动率反演或插值之前，同期限看涨价格斜率的阈值超出次数。内在价值计数将原始价格与折现远期下界比较。两类检查的分母不同，不合并为得分。
+
+\input{sections/06d_arbitrage}
+
+代码核查表明，蝶式计数来自原始蒙特卡洛价格数组，而非微笑后处理。由于每个固定期限价格向量都是共同路径上凸收益的平均，在$10^{-6}$斜率容差下的非零计数属于有限精度计算现象。由于未施加精确远期或鞅修正，内在价值计数仍可能出现。两类检查都不能识别可执行策略，也不支持模型清洁度排名。
+
+\section{受限迁移分析与校准参数}\label{app:transfer}
+迁移分析刻意保持次要地位。神经模型仅使用NN-FC-mdd，每个目标仅测试最后一折，使用三个权重种子和一个蒙特卡洛种子。源模型遵循as-of规则，使用目标自身历史和目标$q_{prev}$，原生对角线也限制在与迁移格相同的日期。表\ref{tab:transfer}因此不能与完整的种子边际化日RMSE表直接比较，也不能用于宣称普遍跨市场迁移前沿，其作用是透明记录该受限实验。
+
+\input{sections/06e_transfer_params}
+
+表\ref{tab:heston_params}列出每个折重新校准的Heston参数，明确本文基准始终为19折GL-512实现。若参数触及边界，它是校准结果，而不是独立的经济机制证据。
+
+\section{Vega加权损失：目的与诊断结果}\label{app:vega}
+Vega加权旨在缓解价格MSE偏向高价合约、使低价翼部期权影响过小的问题。所实现的设定为
+\begin{equation}
+L_v=\frac{\sum_i w_i(\widehat P_i-P_i^{\mathrm{mkt}})^2}{\sum_i w_i},
+\qquad
+w_i=\min\!\left[\left(\frac{\vega_{\mathrm{ATM}}}{\vega_i}\right)^2,25\right],
+\label{eq:app_vega}
+\end{equation}
+权重按定价日归一化。由$\Delta IV_i\approx\Delta P_i/\vega_i$，未触及上限时有
+$w_i(\Delta P_i)^2\approx\vega_{\mathrm{ATM}}^2(\Delta IV_i)^2$，即一阶近似等权IV-MSE。然而，这一动机针对逐点误差分配，并非直接优化跨执行价微笑描述子。深度翼部反演具有病态性，25的上限也会破坏精确一阶解释。
+
+表\ref{tab:vega}说明为何将该变体移出正文主线。它在510050上没有变化，使510300 RMSE下降1.44\%，却使510500、588000和588080的RMSE分别上升23.92\%、23.59\%和22.12\%。证据否定的是这一特定带帽反Vega平方实现具有普遍改进作用，而非否定所有可能的Vega加权或形状感知目标。
+
+\begin{table}[htbp]
+\centering
+\caption{A3a协议下的Vega加权诊断。正变化表示NN-FC-mdd@v相对NN-FC-mdd的RMSE上升。}
+\label{tab:vega}
+\small
+\begin{tabular}{lrrr}
+\toprule
+标的 & NN-FC-mdd & NN-FC-mdd@v & 变化（\%） \\
+\midrule
+510050 & 0.01538 & 0.01538 & $0.00$ \\
+510300 & 0.02500 & 0.02464 & $-1.44$ \\
+510500 & 0.04382 & 0.05430 & $+23.92$ \\
+588000 & 0.01348 & 0.01666 & $+23.59$ \\
+588080 & 0.01347 & 0.01645 & $+22.12$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{历史架构与共同测度Pilot}\label{app:pilot}
+\subsection{范围及与五面板实验的隔离}
+Pilot原样保留为历史设计记录。它只使用510300，覆盖2025年1月至2026年6月的37个定价日，采用早期数据与carry协议以及较早的Heston实现。其样本区间与五面板样本部分重叠，但数据、协议和数值基准并不相同。因此，它既不是一个未受影响的模型选择样本，也不是独立验证样本，其数值不进入任何五面板表格。它只有两项较窄但实质性的作用：检验更复杂的序列编码器能否改进历史状态模型，以及检验把合约特定执行价信息直接加入波动率系数后会发生什么。
+
+\subsection{设计问题一：更复杂的序列编码器是否有帮助}
+第一组比较在历史输入窗口和训练设计固定时改变序列编码器，包括全连接网络、一维卷积网络、LSTM，以及两层、四头、模型维度32的Transformer编码器。四个历史状态架构的测试RMSE位于0.0409—0.0425的窄区间。全连接网络的训练RMSE最低，为0.0172，因此其较大的测试误差并不是拟合容量不足的证据。CNN、LSTM和Transformer虽然增加了序列结构，却没有产生相应的样本外收益。
+
+计算成本的差异远比精度差异鲜明。Transformer每折训练需要1,925.1秒，约为全连接模型65.7秒的29倍，而测试RMSE与LSTM在四舍五入后相同。因此，Pilot支持在五面板实验中采用紧凑全连接基准：在这一历史设计中，额外序列容量没有换来可测的精度收益。它并不证明Transformer或循环模型普遍更差，尤其因为Pilot只有一个标的和37个日期；它只能说明，在当前基于模拟的训练问题中，表示容量不是首先出现的约束。
+
+\begin{table}[htbp]
+\centering
+\caption{历史Pilot架构比较（原样保留，不属于五面板实验）。违规计数采用Pilot历史定义，不能与F2比率比较。}
+\label{tab:pilot_arch}
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lrrrrrr}
+\toprule
+模型 & 参数数 & 训练时间（秒） & 训练RMSE & 测试RMSE & 测试偏度斜率 & 无套利违规数 \\
+\midrule
+NN-FC & 4,225 & 65.7 & 0.0172 & 0.0425 & $-0.0086$ & 10 \\
+NN-CNN & 26,149 & 379.7 & 0.0212 & 0.0412 & $-0.1122$ & 11 \\
+NN-LSTM & 5,601 & 98.0 & 0.0213 & \textbf{0.0409} & $-0.0889$ & 11 \\
+NN-TFM & 36,673 & 1,925.1 & 0.0210 & \textbf{0.0409} & $-0.1053$ & 11 \\
+BS-Cal & --- & --- & 0.0214 & 0.0406 & $-0.1096$ & 0 \\
+Heston & --- & --- & 0.0199 & 0.0406 & 0.0376 & 140 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+有三种解释与该结果一致。63日收益窗口本身已是有限维、低频表示，平移不变和长程编码器可利用的额外结构有限；同一日期内的合约观测高度相关，独立波动率 regime 的有效数量远小于原始报价数；梯度还要穿过模拟链，更深架构增加优化与计算成本，却不必然增加波动率映射可利用的信息。这些是对Pilot模式的解释，而不是新的独立检验。
+
+\subsection{设计问题二：把执行价加入波动率函数会破坏什么}
+第二组比较构造NN-Surf，将每个合约的对数价值状态$\ell_i=\log(S_t/K_i)$和期限$T_i$直接加入波动率函数。其系数因此为$\sigma_t^{(i)}=\mathrm{NN}_\theta(w_t,\tau,m_t,dd_t,\ell_i,T_i)$，而不是所有合约共用一个$\sigma_t$。即使使用同一个布朗驱动，该实现实际上也在以下动力学下为不同合约定价：
+\begin{equation}
+\frac{\dd S_u^{(i)}}{S_u^{(i)}}
+=(r-q)\,\dd u+\sigma_u^{(i)}\,\dd W_u ,
+\label{eq:app_surfdynamics}
+\end{equation}
+因此合约$i$具有自己的终端随机变量$S_T^{(i)}$和条件终端分布，整个执行价横截面不再共享同一个标的终端价格。
+
+这一区别是结构性的，而不是表面形式。命题\ref{prop:commonpath}比较的是同一终端路径上的$(S_T-K_1)^+$和$(S_T-K_2)^+$；NN-Surf比较的却是在不同$S_T^{(i)}$上计算的收益，因而无法再推出逐路径执行价占优和蝶式凸性。大量历史违规因此与共同测度／共同底层构造在设计上被破坏相一致，而不只是网络调校不佳的症状。
+
+该实证反例在普通精度和形状指标上也不利。NN-Surf测试RMSE为0.0712，约比NN-FC的0.0425高68\%；测试偏度斜率为$-0.7184$而非$-0.0086$；在Pilot历史定义下有249次违规，而非10次。误差和斜率比较说明这一特定合约条件实现也拟合较差，而式\eqref{eq:app_surfdynamics}则说明，即使暂不考察拟合质量，共同路径无套利证明的前提也已不复存在。
+
+\begin{table}[htbp]
+\centering
+\caption{历史NN-Surf反例（原样保留，不属于五面板实验）。其违规定义仅属于Pilot，不能与五面板F2比率直接比较。}
+\label{tab:pilot_surf}
+\small
+\begin{tabular}{lrrr}
+\toprule
+模型 & 测试RMSE & 无套利违规数 & 测试偏度斜率 \\
+\midrule
+NN-FC & \textbf{0.0425} & \textbf{10} & $-0.0086$ \\
+NN-Surf & 0.0712 & 249 & $-0.7184$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+这一反例并不否定更广泛的隐含曲面学习文献。曲面学习器可以使用当期期权横截面、显式静态无套利约束，或并不声称来自单一标的SDE的定价映射。Pilot检验的只是在当前路径泛函框架中把合约身份注入波动率系数的做法。它提供了把$K$和$T$保留在收益函数中、同时排除在波动率输入之外的理由。
+
+两组比较据此固定两项设计：复杂序列模型无历史增益，故采用紧凑全连接编码器；NN-Surf破坏共同测度并增加违规，故保留路径泛函波动率映射。五面板精度、微笑、路径状态、种子稳定性及数值合规仍只由19折五面板实验判断；Pilot样本重叠属于模型选择局限，而非独立确认。

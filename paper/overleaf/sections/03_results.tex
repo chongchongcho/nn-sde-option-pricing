@@ -1,0 +1,124 @@
+\section{Results}\label{sec:results}
+\subsection{Panel-dependent pricing accuracy}
+Table~\ref{tab:rmse} reports the seed-marginalized daily pricing comparison. GJR--GARCH has the lowest numerical RMSE on 510050 (0.01516), 510300 (0.02202), and 510500 (0.04029). On 588000, NN-FC-dd is lowest (0.01296); on 588080, NN-FC is lowest (0.01310). Thus different neural variants occupy the two STAR-panel minima, and NN-FC-mdd is not the best variant on either panel. The appropriate summary is a conditional pattern across models and panels, not a general neural improvement.
+
+\begin{table}[htbp]
+\centering
+\caption{Out-of-sample price RMSE by panel. Lower is better; the lowest value in each row is bold. For every model and date, errors are pooled across all available seeds before computing daily RMSE; dates are then equally weighted. These are exactly the levels used in the paired comparisons in Table~\ref{tab:paired}.}
+\label{tab:rmse}
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lrrrrrrrr}
+\toprule
+Panel & BS-Cal & BS-RV & GARCH & Heston & NN-FC & NN-FC-m & NN-FC-dd & NN-FC-mdd \\
+\midrule
+510050 & 0.01740 & 0.02188 & \textbf{0.01516} & 0.01725 & 0.01556 & 0.01588 & 0.01543 & 0.01553 \\
+510300 & 0.02604 & 0.03197 & \textbf{0.02202} & 0.02663 & 0.02524 & 0.02549 & 0.02481 & 0.02509 \\
+510500 & 0.04459 & 0.05323 & \textbf{0.04029} & 0.04594 & 0.04350 & 0.04601 & 0.04564 & 0.04405 \\
+588000 & 0.01575 & 0.01630 & 0.01367 & 0.01614 & 0.01334 & 0.01333 & \textbf{0.01296} & 0.01373 \\
+588080 & 0.01612 & 0.01654 & 0.01418 & 0.01658 & \textbf{0.01310} & 0.01335 & 0.01390 & 0.01366 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+Figure~\ref{fig:seedaccuracy} shows why the point estimates should not be read independently of initialization. Weight-seed rankings change within panels, and no neural variant supplies a uniformly dominant ordering. The archived A3f diagnostic retains those seed-specific values. This evidence does not imply that all models are equivalent; it limits the strength and generality of accuracy claims.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.98\textwidth]{figures/fig2_seed_accuracy.pdf}
+\caption{Weight-seed variation in neural pricing accuracy across all five underlyings. The archived A3f diagnostic reports seed-specific daily-RMSE levels. It is a stability diagnostic and is not averaged to produce the seed-marginalized values in Table~\ref{tab:rmse}.}
+\label{fig:seedaccuracy}
+\end{figure}
+
+Table~\ref{tab:paired} focuses on NN-FC-mdd and reports daily paired effects with false-discovery-rate multiplicity control across the 50 comparisons. Only three of the 20 displayed comparisons remain significant at the 5\% false-discovery-rate level. On 510300, NN-FC-mdd is 13.96\% worse than GARCH ($q=0.00306$), a significant adverse result. On 510500, it is 4.26\% better than NN-FC-m ($q=0.000625$) and 3.49\% better than NN-FC-dd ($q=0.01796$). Those two cells support a panel-specific incremental effect of combining path states, not a general mechanism frontier. The apparent raw-$p$ improvements or deteriorations on 510050, 588000, and 588080 do not survive the 5\% FDR threshold.
+
+\begin{table}[htbp]
+\centering
+\caption{Daily paired RMSE comparisons for NN-FC-mdd (A3e). Gap is $100(\mathrm{RMSE}_{mdd}/\mathrm{RMSE}_{b}-1)$ in percent, so a positive gap favors the comparator. Raw two-sided paired-$t$ $p$ values and Benjamini--Hochberg $q$ values across all 50 A3e tests are shown. Bold $q$ values are below 0.05.}
+\label{tab:paired}
+\small
+\begin{tabular}{llrrrrr}
+\toprule
+Panel & Comparator $b$ & Days & RMSE mdd & RMSE $b$ & Gap (\%) & Raw $p$ / BH $q$ \\
+\midrule
+510050 & GARCH & 116 & 0.01553 & 0.01516 & $+2.46$ & 0.57198 / 0.63369 \\
+510050 & NN-FC & 116 & 0.01553 & 0.01556 & $-0.17$ & 0.87358 / 0.89141 \\
+510050 & NN-FC-m & 116 & 0.01553 & 0.01588 & $-2.19$ & 0.01928 / 0.05671 \\
+510050 & NN-FC-dd & 116 & 0.01553 & 0.01543 & $+0.64$ & 0.59354 / 0.63369 \\
+\addlinespace[2pt]
+510300 & GARCH & 115 & 0.02509 & 0.02202 & $+13.96$ & 0.00055 / \textbf{0.00306} \\
+510300 & NN-FC & 115 & 0.02509 & 0.02524 & $-0.59$ & 0.57859 / 0.63369 \\
+510300 & NN-FC-m & 115 & 0.02509 & 0.02549 & $-1.55$ & 0.28727 / 0.38057 \\
+510300 & NN-FC-dd & 115 & 0.02509 & 0.02481 & $+1.16$ & 0.39155 / 0.48944 \\
+\addlinespace[2pt]
+510500 & GARCH & 72 & 0.04405 & 0.04029 & $+9.32$ & 0.20918 / 0.34863 \\
+510500 & NN-FC & 72 & 0.04405 & 0.04350 & $+1.26$ & 0.14491 / 0.26835 \\
+510500 & NN-FC-m & 72 & 0.04405 & 0.04601 & $-4.26$ & 0.00004 / \textbf{0.000625} \\
+510500 & NN-FC-dd & 72 & 0.04405 & 0.04564 & $-3.49$ & 0.00431 / \textbf{0.01796} \\
+\addlinespace[2pt]
+588000 & GARCH & 55 & 0.01373 & 0.01367 & $+0.42$ & 0.92960 / 0.92960 \\
+588000 & NN-FC & 55 & 0.01373 & 0.01334 & $+2.89$ & 0.34923 / 0.44773 \\
+588000 & NN-FC-m & 55 & 0.01373 & 0.01333 & $+3.03$ & 0.24359 / 0.35822 \\
+588000 & NN-FC-dd & 55 & 0.01373 & 0.01296 & $+5.95$ & 0.02801 / 0.07295 \\
+\addlinespace[2pt]
+588080 & GARCH & 55 & 0.01366 & 0.01418 & $-3.63$ & 0.50877 / 0.60568 \\
+588080 & NN-FC & 55 & 0.01366 & 0.01310 & $+4.34$ & 0.02918 / 0.07295 \\
+588080 & NN-FC-m & 55 & 0.01366 & 0.01335 & $+2.34$ & 0.25973 / 0.37104 \\
+588080 & NN-FC-dd & 55 & 0.01366 & 0.01390 & $-1.71$ & 0.28923 / 0.38057 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Market shape and directional smile reproduction}
+Table~\ref{tab:marketdesc} documents the natural contrast underlying the design. Mean ATM IV rises from 0.1723 on 510050 and 0.1766 on 510300 to approximately 0.335 on the STAR panels. RR, SLOPE, and $\skex$ are close to zero or negative on the main-board panels, most clearly negative on 510500, and positive on both STAR panels. BF is positive throughout, as expected for elevated wings. Counts differ because each descriptor has its own availability conditions; they are valid date--maturity bucket counts, not panel-day totals.
+
+\begin{table}[htbp]
+\centering
+\caption{Market smile-descriptor means over all available date--maturity buckets (V4/V5). Numbers in parentheses are the available bucket counts. RR measures directional wing asymmetry, BF symmetric wing elevation, and $\skex$ the flat-smile-adjusted third-moment diagnostic.}
+\label{tab:marketdesc}
+\small
+\begin{tabular}{lccccc}
+\toprule
+Panel & ATM & RR & BF & SLOPE & $\skex$ \\
+\midrule
+510050 & 0.1723 (307) & 0.0020 (241) & 0.0046 (241) & $-0.0178$ (317) & $-0.0298$ (311) \\
+510300 & 0.1766 (297) & $-0.0025$ (239) & 0.0047 (239) & $-0.0495$ (304) & $-0.0499$ (293) \\
+510500 & 0.2125 (183) & $-0.0070$ (121) & 0.0071 (121) & $-0.1009$ (178) & $-0.1015$ (174) \\
+588000 & 0.3350 (149) & 0.0263 (98) & 0.0133 (98) & 0.1679 (127) & 0.0410 (133) \\
+588080 & 0.3347 (134) & 0.0255 (67) & 0.0135 (67) & 0.1589 (110) & 0.0339 (101) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Figure~\ref{fig:smilesign} presents far-maturity RR and $\skex$ sign agreement for every panel, together with the majority-sign benchmark and daily correlations. The negative-skew 510500 panel favors GARCH: its RR and $\skex$ sign-agreement rates are 0.6944 and 0.8235, compared with 0.3604 and 0.1569 for NN-FC-mdd. This is direct evidence against claiming that flexible path dependence necessarily improves directional shape.
+
+The positive-skew STAR panels show the opposite structural mismatch. On 588000, GARCH's RR and $\skex$ sign agreement falls to 0.2500 and 0.3500. The corresponding NN-FC-mdd rates are 0.9438 and 0.8250.
+
+The corresponding GARCH rates on 588080 are 0.2500 and 0.3667, while the neural rates are 1.0000 and 0.8000. Heston also reproduces the dominant positive signs. This two-sided pattern is the paper's clearest substantive result: a fixed negative-asymmetry prior is useful where its sign matches the market and costly where it does not.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.99\textwidth]{figures/fig3_smile_direction.pdf}
+\caption{Far-maturity directional-smile diagnostics for all five underlyings. Bars show agreement with the market sign for RR (top) and $\skex$ (bottom); diamonds show the corresponding majority-sign benchmark. Numbers below the model labels are daily descriptor correlations. NN-mdd denotes NN-FC-mdd, summarized across weight seeds using V5b; GARCH and Heston use V5. High sign agreement in a one-sided market must be read against the benchmark, not as daily timing ability.}
+\label{fig:smilesign}
+\end{figure}
+
+The benchmark and correlation panels sharply qualify that result. On 588000, the majority-sign benchmarks are 0.9577 for RR and 0.8250 for $\skex$, essentially matching the neural rates. On 588080, both neural rates equal their majority-sign benchmarks. Moreover, daily co-movement is weak: for example, NN-FC-mdd's 588000 $\skex$ correlation is approximately $-0.0020$. The model therefore reproduces a persistent distributional direction without demonstrating day-by-day prediction of changes in that direction. This distinction prevents a sign-level success from being promoted to a forecasting claim.
+
+\subsection{Path-state amplitude evidence}
+Figure~\ref{fig:pathstates} examines whether adding $m$ and $dd$ changes $\skex$ amplitude across maturities. On 510500, the far-maturity amplitude ratios are 0.9805 for NN-FC, 1.2060 for NN-FC-m, 1.0318 for NN-FC-dd, and 1.0709 for NN-FC-mdd. The longer-maturity response is consistent with the Term-A-oriented motivation, but the combined state is not the largest. On 510050, the corresponding ratios are 4.3212, 3.1503, 3.1056, and 3.5281: NN-FC, rather than NN-FC-mdd, has the largest ratio, and all four overshoot the small market denominator. Other panels likewise fail to provide a common maturity ordering.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.99\textwidth]{figures/fig4_path_states.pdf}
+\caption{Maturity-resolved $\skex$ amplitude ratios for the four neural input variants on all five underlyings. The ratio is mean absolute model descriptor divided by mean absolute market descriptor; the dashed line is one. Points average weight seeds and error bars are cross-weight-seed standard deviations, not confidence intervals. Large ratios in weak-shape panels can reflect small denominators and should not be read as superior shape recovery.}
+\label{fig:pathstates}
+\end{figure}
+
+The maturity evidence is consequently exploratory. It shows that accumulated-path coordinates can alter longer-horizon shape responses, but not that NN-FC-mdd is uniformly best, that amplitudes increase monotonically with maturity, or that Terms A and B have been separately identified. The significant 510500 RMSE ablations in Table~\ref{tab:paired} and the amplitude patterns in Figure~\ref{fig:pathstates} are complementary, panel-specific evidence rather than a universal mechanism test.
+
+\subsection{Raw-price implementation checks}
+The implementation audit is deliberately narrow. For NN-FC-mdd, pooling counts across its three weight seeds gives 30, 95, 61, 63, and 10 butterfly threshold exceedances on the five panels, respectively, or 2.05--11.78 per 1,000 checks. These counts are computed directly from raw common-path Monte Carlo prices; no implied-volatility inversion, strike interpolation, or smile reconstruction enters the check. Post-processing therefore cannot explain the nonzero counts. Because Proposition~\ref{prop:commonpath} holds path by path for each fixed-maturity simulated terminal vector, the small residuals under the $10^{-6}$ slope tolerance are treated as finite-precision evaluation artifacts rather than evidence of model-implied static arbitrage. They are retained as an audit result, not used to rank models.
+
+The intrinsic-value check addresses a different numerical boundary. NN-FC-mdd records 16.90--38.05 threshold exceedances per 1,000 quote records across panels. Since the engine has no exact forward or martingale correction, its simulated terminal mean need not equal the theoretical forward, and these counts do not contradict pathwise convexity. Appendix~\ref{app:arbitrage} gives the compact panel-level counts. Neither diagnostic measures executable arbitrage profits, and neither enters the pricing or smile comparisons as a model-quality score.

@@ -1,0 +1,11 @@
+,call_monotone_tol1e-6,put_monotone_tol1e-6,butterfly_tol1e-6,calendar_call_tol1e-6,total_tol1e-6,call_monotone_tol5e-5,put_monotone_tol5e-5,butterfly_tol5e-5,calendar_call_tol5e-5,total_tol5e-5
+BS-RV,0,0,0,0,0,0,0,0,0,0
+BS-Cal,0,0,0,0,0,0,0,0,0,0
+NN-FC,0,0,23,31,54,0,0,0,10,10
+NN-FC-Fix,0,0,12,31,43,0,0,0,10,10
+NN-TFM,0,0,12,31,43,0,0,0,11,11
+NN-LSTM,0,0,12,31,43,0,0,0,11,11
+NN-CNN,0,0,15,31,46,0,0,0,11,11
+Market,5,12,71,10,98,5,12,71,10,98
+Heston,12,25,112,0,149,12,16,112,0,140
+NN-Surf,0,0,0,260,260,0,0,0,249,249

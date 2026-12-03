@@ -1,0 +1,262 @@
+\section{模型与理论诊断}\label{sec:theory}
+\subsection{市场框架与风险中性定价}
+设$T^{*}>0$为有限理论期限，$(\Omega,\mathcal F,\mathbb F=\{\mathcal F_t\}_{0\leq t\leq T^{*}},\mathbb P)$为满足通常条件的滤波概率空间。市场包含银行账户$B_t=\exp(\int_0^t r_s\,\dd s)$和支付连续股息率$q_t$的标的资产$S_t$。定义经股息调整的贴现收益过程为
+\begin{equation}
+G_t=\exp\!\left[-\int_0^t(r_s-q_s)\,\dd s\right]S_t .
+\label{eq:gain}
+\end{equation}
+
+\begin{definition}[等价鞅测度]
+若概率测度$\Q$与$\mathbb P$等价，且$G$在$\Q$下为鞅，则称$\Q$为等价鞅测度（EMM）。
+\end{definition}
+
+\begin{assumption}[无套利]
+市场满足无免费午餐且风险消失（NFLVR）。在资产定价基本定理的标准条件下，EMM集合非空。这是关于理论市场的假设，而不是用神经网络拟合期权报价后自动得到的结论。
+\end{assumption}
+
+\begin{assumption}[单随机源标的动力学]
+在某一EMM $\Q$下，并在每个将carry视为常数的定价区间内，
+\begin{equation}
+\dd S_t=(r-q)S_t\,\dd t+\sigma_tS_t\,\dd W_t,
+\qquad S_0>0,
+\label{eq:sde}
+\end{equation}
+其中$W$是一维$\Q$布朗运动。波动率满足：（i）严格正性，$\sigma_t\geq\varepsilon_0>0$；（ii）关于标的路径生成的滤波可预测；（iii）$\E^\Q[\int_0^{T^*}\sigma_t^2\,\dd t]<\infty$。
+\end{assumption}
+
+\begin{assumption}[理论路径泛函的正则性]\label{ass:regularity}
+在连续时间结果所用的每一个期限上，系数映射$(t,\omega)\mapsto\sigma_t(\omega)$使\eqref{eq:sde}存在强路径解，具有下文所有期望所需的增长与矩界，并允许单随机源Itô半鞅表示
+\begin{equation}
+\dd\sigma_t=\mu_{\sigma,t}\,\dd t+\nu_{\sigma,t}\,\dd W_t .
+\label{eq:sigmadecomp}
+\end{equation}
+三阶矩证明中使用的所有随机积分均为真鞅，各被积过程满足随机Fubini换序所需的可测性和可积性。使用阶数界时，相关局部系数满足第\ref{sec:orders}节明确列出的有界条件。
+\end{assumption}
+
+假设\ref{ass:regularity}有意强于路径适应性。滚动收益窗口、滚动最大值和有限神经网络仅仅具有适应性，并不能据此证明所构造的连续时间过程具有Itô分解或所需矩。理论结果针对固定定价期限上的动态一致过程；只有当所构造过程满足这些条件时，滚动窗口网络才属于该理论类别的实现。离散定价引擎另在附录\ref{app:discrete}中给出可直接检验的正则性论证。
+
+\begin{remark}[条件完备性]
+在严格正波动率、一个布朗冲击、一个交易风险资产，以及通常的容许性、鞅表示和可积条件下，适应于标的滤波的波动率不会引入无法张成的独立冲击。上述理论扩散市场是完备的，EMM在这些附加条件下唯一。适应性本身并不构成完备性证明；这一理论性质既不是统计优势，也不保证模型价格接近市场报价。Heston类模型则包含独立方差冲击，若不增加测度选择假设，通常是不完备的。
+\end{remark}
+
+\begin{theorem}[风险中性定价]
+在上述假设下，执行价为$K$、到期日为$T$的欧式看涨期权在$t$时刻的无套利价格为
+\begin{equation}
+C_t=e^{-r(T-t)}\E^\Q\!\left[(S_T-K)^+\mid\F_t\right].
+\label{eq:rnp}
+\end{equation}
+看跌期权价格类似；总体看涨看跌平价为$C_t-P_t=S_te^{-q(T-t)}-Ke^{-r(T-t)}$。
+\end{theorem}
+
+\noindent\textit{证明。}对条件期望价格进行贴现可得到$\Q$鞅。在上述完备性和容许性条件下，鞅表示定理给出自融资复制策略，因此该价格是唯一无套利价值。平价由$(S_T-K)^+-(K-S_T)^+=S_T-K$及股息调整收益过程的鞅性质直接得到。$\square$
+
+若$\sigma_t=\sigma(t,S_t)$为低维马尔可夫过程，Feynman--Kac公式给出定价PDE。本文波动率依赖滚动路径状态，状态一般具有路径依赖性，因此蒙特卡洛模拟是自然的共同定价引擎。网络只学习标量系数$\sigma_t$；执行价和期限进入收益函数，而不进入波动率函数。
+
+\subsection{静态无套利、共同路径与数值边界}
+固定到期日$T$，令$t=0$，并将看涨价格记为$C(K)$。若$S_T$在$\Q$下具有密度$f_\Q$和分布函数$F_\Q$，则$C(K)=e^{-rT}\int_K^\infty(s-K)f_\Q(s)\,\dd s$。在可交换微分与积分次序时，
+\begin{equation}
+\frac{\partial C}{\partial K}=-e^{-rT}[1-F_\Q(K)],
+\qquad
+\frac{\partial^2C}{\partial K^2}=e^{-rT}f_\Q(K)\geq0 .
+\label{eq:bl}
+\end{equation}
+式\eqref{eq:bl}即Breeden--Litzenberger关系\cite{bl1978}。固定期限下，它意味着看涨价格随执行价非增、关于执行价凸，并满足通常的内在价值下界和上界。在等距执行价网格上，
+\begin{equation}
+\frac{C(K-\Delta K)-2C(K)+C(K+\Delta K)}{(\Delta K)^2}
+\approx e^{-rT}f_\Q(K).
+\label{eq:butterfly}
+\end{equation}
+因此，负蝶式值是离散隐含质量为负的对应表现。但这一总体命题仍须与有限网格、插值、反演和模拟造成的误差区分。
+
+\begin{proposition}[共同路径单调性与蝶式凸性]\label{prop:commonpath}
+固定期限的看涨期权若均由同一组模拟终端价格$\{\widehat S_T^{(n)}\}_{n=1}^N$、共同贴现因子和各自收益函数计算，则在浮点和报告容差范围内，估计价格关于执行价非增且凸。
+\end{proposition}
+
+\noindent\textit{证明。}对每个终端值$s\geq0$，$g(K;s)=(s-K)^+$关于$K$非增且凸。因此，当$K_1<K_2$时$g(K_1;s)\geq g(K_2;s)$，并且
+\[
+\lambda g(K_1;s)+(1-\lambda)g(K_3;s)\geq g(K_2;s),
+\qquad K_2=\lambda K_1+(1-\lambda)K_3 .
+\]
+对相同路径进行等权平均，再乘以正贴现因子，仍保持这两个不等式。该论证不需要网络光滑或训练收敛。$\square$
+
+\begin{proposition}[有限样本平价的含义与边界]\label{prop:parity}
+若看涨和看跌期权使用相同路径、利率和carry，则
+\begin{equation}
+\widehat C-\widehat P
+=e^{-rT}\left(\frac1N\sum_{n=1}^N\widehat S_T^{(n)}-K\right).
+\label{eq:commonparity}
+\end{equation}
+这是相对于\emph{模拟}远期的精确平价。只有当模拟终端均值等于$S_0e^{(r-q)T}$，或施加精确远期或鞅修正时，它才等于理论表达式$S_0e^{-qT}-Ke^{-rT}$。
+\end{proposition}
+
+本文实验没有施加这种鞅修正。因此，横截面单调性和凸性逐路径成立，而内在价值下界仍可能出现有限样本偏差。数值审计仅考察同期限凸性和内在价值边界，不赋予综合套利得分。
+
+\subsection{条件矩与五描述子坐标系}
+偏度是有用的诊断量，因为虚值期权包含尾部保险和风险中性质量不对称的信息，而总体价格误差可能掩盖这些信息。风险中性不对称也不同于物理收益偏度：除历史动力学外，它还可能反映预期、尾部溢价和需求压力。五个面板包含弱形状、负偏和正偏环境，而非单一有利 regime，因而使这一区分具有实证价值。
+
+对于三阶标准化矩$\gamma_1$和超额峰度$\gamma_2$较小的标准化对数收益$Z$，围绕高斯密度的局部Gram--Charlier/Edgeworth展开为
+\begin{equation}
+f_Z(z)=\phi(z)\left[1+\frac{\gamma_1}{6}H_3(z)
++\frac{\gamma_2}{24}H_4(z)\right]+\cdots,
+\qquad H_3(z)=z^3-3z,\quad H_4(z)=z^4-6z^2+3 .
+\label{eq:edgeworth4}
+\end{equation}
+只保留奇函数成分，可得到一阶表达式
+\begin{equation}
+f_Z(z)=\phi(z)\left[1+\frac{\gamma_1}{6}H_3(z)\right]+o(\gamma_1).
+\label{eq:edgeworth}
+\end{equation}
+在该阶数下，当$z>\sqrt3$时，正$\gamma_1$提高右尾密度；当$z<-\sqrt3$时，作用相反。第四个Hermite项则提供偶函数、对称的翼部修正。这些是近似高斯、轻度非高斯分布的局部近似，并非全局尾部公式。
+
+令$F=S_0e^{(r-q)T}$、$k=\log(K/F)$、$V_T\approx\bar\sigma^2T$，并以$\sigma_{\mathrm{imp}}(k,T)$表示隐含波动率。将期权收益对Hermite密度修正反复分部积分，再进行一阶Vega反演，可得到局部微笑桥梁
+\begin{equation}
+\sigma_{\mathrm{imp}}(k,T)
+\approx \bar\sigma+\frac{\gamma_1}{6\sqrt T}\,k
++A_2(T)\gamma_2 k^2-\frac{\bar\sigma\gamma_2}{24}+\cdots,
+\qquad A_2(T)\propto\frac{1}{\bar\sigma T}.
+\label{eq:ivslope}
+\end{equation}
+因此，在ATM附近以及小总方差、小矩条件下，
+\begin{equation}
+\left.\frac{\partial\sigma_{\mathrm{imp}}}{\partial k}\right|_{k=0}
+\approx\frac{\gamma_1}{6\sqrt T}.
+\label{eq:sloperel}
+\end{equation}
+该关系为SLOPE提供理论动机，但不使其成为所有期限或深度翼部上的恒等式。
+
+25Delta翼部描述子具有不同的期限坐标。若$z_{25}=\Phi^{-1}(0.75)\approx0.674$，局部上有$k_{25}\approx z_{25}\bar\sigma\sqrt T$。代入奇偶项得到
+\begin{equation}
+\mathrm{RR}\approx\frac{z_{25}}{3}\bar\sigma\gamma_1,
+\qquad
+\mathrm{BF}\propto \bar\sigma\gamma_2 ,
+\label{eq:rrbfscaling}
+\end{equation}
+其中第二个比例常数取决于局部Edgeworth反演。在固定Delta下，翼部锚点的$\sqrt T$移动抵消了奇微笑系数转换中的$1/\sqrt T$。这为将RR和BF作为主要方向性与对称翼部描述子、将SLOPE作为辅助且期限敏感的坐标提供了依据。
+
+第五个描述子$\skex$绕开Edgeworth近似。它是由Breeden--Litzenberger重建得到的标准化三阶矩诊断，并减去相同ATM水平、网格和期限下的平坦微笑基准。ATM、RR、BF、SLOPE和$\skex$分别衡量水平、方向性翼部不对称、对称翼部抬升、局部奇函数斜率和网格调整后的分布三阶矩。它们并不必然一致：所有量均由有限执行价网格估计，其分半信度和重建敏感性需要通过实证评估，而不能预先假定。
+
+\subsection{定价鞅的三阶矩分解}
+对$\log S_t$应用Itô公式得到
+\begin{equation}
+X_T=\log\frac{S_T}{S_0}
+=A_T+M_T,
+\qquad
+A_T=\int_0^T\left(r-q-\frac12\sigma_t^2\right)\dd t,
+\qquad
+M_T=\int_0^T\sigma_t\,\dd W_t .
+\label{eq:logreturn}
+\end{equation}
+其中$M$是从零出发的连续鞅。这里显式保留有限变差成分$A_T$，因为完整对数收益的三阶中心矩并不等同于$M_T$的三阶矩。
+
+\begin{lemma}[三阶矩的漂移—协变差表示]\label{lem:thirdmoment}
+在假设\ref{ass:regularity}下，
+\begin{align}
+\E[M_T^3]
+={}&\underbrace{3\E\!\left[\int_0^T(T-t)M_t
+\left(2\sigma_t\mu_{\sigma,t}+\nu_{\sigma,t}^2\right)\dd t\right]}_{\text{A项：累计路径—漂移相互作用}}
+\nonumber\\
+&+\underbrace{3\E\!\left[\int_0^T(T-t)2\sigma_t^2\nu_{\sigma,t}\,\dd t\right]}_{\text{B项：瞬时协变差}} .
+\label{eq:thirdmoment}
+\end{align}
+等价地，$\E[M_T^3]=3\E[\int_0^TM_t\sigma_t^2\,\dd t]$，且$\dd\langle M,\sigma^2\rangle_t=2\sigma_t^2\nu_{\sigma,t}\,\dd t$。
+\end{lemma}
+
+\noindent\textit{证明。}附录\ref{app:proof}分三步证明该引理：对$M_t^3$作Itô展开；对$M_t\sigma_t^2$使用乘积法则并保留$\sigma_t^2$的有限变差漂移；利用$\int_0^T\int_0^t a_s\,\dd s\,\dd t=\int_0^T(T-s)a_s\,\dd s$进行随机Fubini换序。$\square$
+
+B项衡量收益冲击与方差冲击之间的同期协变差。A项衡量已经累计在$M_t$中的位移如何与后续波动率漂移和扩散系数相互作用。两项相互耦合：在单随机源模型中，同一路径泛函同时决定$\mu_{\sigma,t}$和$\nu_{\sigma,t}$。该分解在其假设下对$M_T$精确成立，但并不是任一通道实证份额的估计量。
+
+这一表示也用于定位基准模型。在Black--Scholes中，$\sigma$为常数，两个通道均消失，对数收益服从高斯分布。在Heston模型中，若
+\[
+\dd v_t=\kappa(\bar v-v_t)\,\dd t+\xi_H\sqrt{v_t}\,\dd W_t^v,
+\qquad \dd\langle W,W^v\rangle_t=\rho\,\dd t,
+\]
+则$\dd\langle M,v\rangle_t=\rho\xi_Hv_t\,\dd t$：校准的$\rho$在一次校准内固定局部协变差符号，均值回归则控制漂移成分。在GJR--GARCH中，
+\[
+\sigma_{t+1}^2=\omega+\alpha\varepsilon_t^2
++\gamma\varepsilon_t^2\mathbf1_{\{\varepsilon_t<0\}}+\beta\sigma_t^2 ,
+\]
+当其余成分关于$\varepsilon_t$之前的信息可测时，
+\begin{equation}
+\operatorname{Cov}(\varepsilon_t,\sigma_{t+1}^2)
+=\gamma\E\!\left[\varepsilon_t^3\mathbf1_{\{\varepsilon_t<0\}}\right]<0
+\qquad(\gamma>0).
+\label{eq:garchcov}
+\end{equation}
+式\eqref{eq:garchcov}的符号限制是固定负杠杆先验在离散时间中的对应形式。它在负偏市场中可能有益，在正偏市场中则可能付出代价。相比之下，神经路径泛函允许$\nu_{\sigma,t}$的符号和幅度随状态变化，但不保证训练能够学到正确响应。
+
+\subsection{三阶矩成分的时间阶数上界}\label{sec:orders}
+局部假设$|\sigma_t|\leq\bar\sigma$、$|\mu_{\sigma,t}|\leq\bar\mu$、$|\nu_{\sigma,t}|\leq\bar\nu$。由Jensen不等式和鞅等距性，
+\[
+\E|M_t|\leq(\E[M_t^2])^{1/2}
+=\left(\E\int_0^t\sigma_s^2\,\dd s\right)^{1/2}
+\leq\bar\sigma\sqrt t .
+\]
+因此
+\begin{equation}
+|\text{A项}|
+\leq \frac45\bar\sigma\left(2\bar\sigma\bar\mu+\bar\nu^2\right)T^{5/2}
+=O(T^{5/2}),
+\label{eq:orderA}
+\end{equation}
+其中使用了$\int_0^T(T-t)\sqrt t\,\dd t=\frac4{15}T^{5/2}$。类似地，
+\begin{equation}
+|\text{B项}|
+\leq 3\bar\sigma^2\bar\nu T^2=O(T^2).
+\label{eq:orderB}
+\end{equation}
+详细推导见附录\ref{app:orders}。
+
+这些是上界，并不断言首项系数非零。只有当B项存在非零$T^2$首项且没有抵消时，才能推出相对$O(\sqrt T)$界。它们不意味着期限剖面单调、有限期限上的实际主导关系，也不意味着路径效应必须在每个观测期限上增强。若B项消失，例如Black--Scholes模型，则上界比较不能说明实际比值。这些上界的作用仅限于为跨期限考察累计路径坐标提供动机；它们不预言加入这些坐标会改善定价或微笑复现。
+
+\subsection{累计路径坐标：$m$和$dd$均由A项动机引出}
+两个附加状态为
+\begin{equation}
+m_t=\log\frac{\widehat S_t}{S_0},
+\qquad
+ dd_t=\log\widehat S_t-\max_{u\in W_t\cup\{t\}}\log\widehat S_u\leq0,
+\label{eq:states}
+\end{equation}
+其中$\widehat S$为模拟路径，$W_t$是由观测历史初始化、并按第\ref{sec:method}节所述规则沿模拟过程更新的63项滚动对数价格状态。第一个状态满足
+\begin{equation}
+m_t=\int_0^t\left(r-q-\frac12\sigma_s^2\right)\dd s+M_t,
+\label{eq:mdecomp}
+\end{equation}
+因此它同时记录累计路径位移及其有限变差成分。它在定价日为零，随后沿每条模拟路径演化并产生信息。第二个状态满足
+\begin{equation}
+ dd_t=m_t-\max_{u\in W_t\cup\{t\}}m_u,
+\label{eq:dddecomp}
+\end{equation}
+因而是同一累计路径以极值为锚的坐标。它由观测历史初始化，从而提供定价日前的参照，并在模拟中持续更新滚动最大值。
+
+引入这些坐标有四方面动机。第一是表示：原则上网络可以从原始收益重建路径位置，但从63个含噪增量中可靠学习极值和累计位移较困难，显式坐标可降低表示负担。第二是通道导向：两个状态都描述A项累计相互作用所依赖的路径。第三是记忆：$m$保留定价日锚点，$dd$则在单个增量离开收益窗口后仍保留滚动极值参照。第四是诊断设计：有无这些坐标的变体用于检验这种表示是否改变定价及分期限形状响应。
+
+这些动机并不使消融成为分通道识别。重新训练后，两个输入都可能改变$\mu_{\sigma,t}$和$\nu_{\sigma,t}$，而基准收益窗口网络本身已有内生瞬时响应。对称输入也可通过非线性映射产生不对称输出；$m$和$dd$还可能只是改善表示，而没有增加同一收益历史之外的信息。因此，$m$和$dd$是互补的\emph{A项导向}坐标，不是分别分配给A项和B项的变量，其经验效应被解释为探索性特征证据。
+
+\subsection{单随机源表示能够证明什么、不能证明什么}
+实证对象为$\sigma_t=\mathrm{NN}_\theta(\mathcal H_t)$，其中$\mathcal H_t$适应于标的路径。对于足够正则且平方可积的布朗泛函，可示意写出Clark--Ocone表示
+\begin{equation}
+\sigma_t=\E[\sigma_t]+\int_0^t\Psi_s\,\dd W_s .
+\label{eq:clark}
+\end{equation}
+在假设\ref{ass:regularity}更强的半鞅条件下，这与$\dd\sigma_t=\mu_{\sigma,t}\dd t+\nu_{\sigma,t}\dd W_t$一致，并把扩散响应识别为路径泛函对同一价格冲击的敏感性。它解释了为何不需要第二个布朗运动也能产生瞬时收益—方差协变差。
+
+然而，固定时点的Clark--Ocone表示本身不能为带路径最大值的滚动窗口网络建立过程级Itô分解；有限模拟路径上的有限输出也不能证明连续时间可积性。因此，式\eqref{eq:clark}只用于上述正则类别中的解释，而不是用来证明每个训练得到的滚动实现都满足连续时间定理。离散定价引擎在附录\ref{app:discrete}中单独分析。
+
+\subsection{条件分布与历史信息边界}
+理论讨论的是条件分布，而不是未来实现值的知识。在每个定价日，式\eqref{eq:rnp}描述以$\F_t$为条件的分布；市场横截面则通过观测期权价格提供另一种条件分布。比较模型与市场微笑，是在不知道未来路径的情况下比较两种条件陈述。期限桶比较同一定价日的不同条件终端分布，而不是对已知未来实现值的预测。
+
+概念上可以写为
+\begin{equation}
+s_{\mathrm{mkt}}=s_{\mathrm{hist}}+s_{\mathrm{prem}}+s_{\mathrm{other}},
+\label{eq:infoboundary}
+\end{equation}
+其中$s_{\mathrm{hist}}$表示与标的历史相关的成分，$s_{\mathrm{prem}}$表示风险溢价成分，$s_{\mathrm{other}}$表示预期、需求和微观结构。式\eqref{eq:infoboundary}不是已识别的代数分解。定价残差以及物理偏度与风险中性偏度之间的弱相关，都不能唯一测量风险溢价；本文模型也不确定所有可能的历史信息方法所能达到的最大预测内容。
+
+图\ref{fig:framework}概括由此形成的证据链。实证预测被有意限制为：（i）固定负不对称机制应在负偏面板上比在正偏面板上更匹配；（ii）A项导向坐标可能在较长期限上产生更明显的效应，但不存在必然的单调排序；（iii）水平、主导符号、振幅、逐日共动和数值合规性可能彼此不一致。五个描述子与共同网格诊断联合检验这些预测，而不把RMSE视为充分统计量。
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.98\textwidth]{../overleaf/figures/fig1_framework.pdf}
+\caption{单随机源路径泛函波动率模型的理论—证据映射。坐标$m$和$dd$均由漂移积累通道引出，瞬时协变差则通过网络扩散响应内生形成。实证消融不能排他识别A项和B项；时间阶数上界不构成有限期限排名。}
+\label{fig:framework}
+\end{figure}
