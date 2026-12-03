@@ -4,6 +4,8 @@ Research archive for **“Path-Dependent Neural Volatility for Chinese ETF Optio
 
 The project learns a scalar, path-dependent volatility function and prices every contract by risk-neutral Monte Carlo expectations on common underlying paths. The empirical study compares five Chinese ETF option panels using price RMSE and distinct smile-shape diagnostics. The results support panel-dependent interpretations, not universal neural superiority, exclusive mechanism identification, or day-by-day directional prediction.
 
+If you downloaded the repository as a ZIP, extract `reproduction.zip` first
+to obtain the `reproduction/` directory before following the commands below.
 ## Repository map
 
 ```text
